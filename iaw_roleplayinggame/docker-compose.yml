@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  # Servicio Web (Apache + PHP)
+  web-rpg:
+    build: .
+    container_name: rpg_app
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www/html  # Mapeamos la carpeta actual para ver cambios al instante
+    depends_on:
+      - db
+    networks:
+      - lamp-network
+
+  # Servicio Base de Datos (MySQL)
+  db:
+    image: mysql:5.7
+    container_name: rpg_db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: roleplayinggamedb  # <--- Nombre del archivo .sql
+      MYSQL_USER: usuario_rpg
+      MYSQL_PASSWORD: 1234
+    volumes:
+      - db_data:/var/lib/mysql
+      # Aquí le decimos que busque el SQL en la carpeta bd para iniciarse
+      - ./persistence/bd:/docker-entrypoint-initdb.d
+    networks:
+      - lamp-network
+
+networks:
+  lamp-network:
+    driver: bridge
+
+volumes:
+  db_data:
